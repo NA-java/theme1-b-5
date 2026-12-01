@@ -13,6 +13,7 @@ button {
 /* 登録サービス一覧 */
 #service-list {
     padding: 0;
+    list-style: none;
 }
 
 #service-list li {
@@ -24,12 +25,16 @@ button {
 }
 
 #reminder-list {
+    padding: 0;
+    list-style: none;
+}
+
+#reminder-list li {
     border: 3px solid #ff9800;
-    padding: 10px 20px;
-    margin: 0;
     background-color: #fff3e0;
     border-radius: 8px;
-    list-style: none;
+    padding: 10px;
+    margin-bottom: 10px;
 }
 
 button {
