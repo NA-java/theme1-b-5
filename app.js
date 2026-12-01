@@ -11,11 +11,26 @@ const reminderList = document.getElementById("reminder-list");
 
 
 // =================================
-// 2. サービス情報を保存する配列　サービスを一元管理するため
+// 2. サービス情報を保存する配列
 // =================================
 
-const services = [];
+// localStorageから保存済みの情報を取得
+const savedServices = localStorage.getItem("services");
 
+// 保存されている情報があれば配列に変換
+const services = savedServices
+    ? JSON.parse(savedServices)
+    : [];
+
+function saveServices() {
+
+    // 配列をJSON形式に変換して保存
+    localStorage.setItem(
+        "services",
+        JSON.stringify(services)
+    );
+
+}
 
 // =================================
 // 3. 登録ボタンの処理　サービス名・更新日を取得
@@ -81,24 +96,99 @@ function displayServices() {
         li.textContent =
             service.name + " ：更新日 " + service.updateDate;
 
-        // 削除ボタンを作成
+        // =================================
+        // 編集ボタンの作成
+        // =================================
+
+        const editButton = document.createElement("button");
+
+        editButton.textContent = "編集";
+
+        // 編集ボタンの処理
+        editButton.addEventListener("click", function() {
+
+            // 新しい更新日を入力
+            const newDate = prompt(
+                "新しい更新日を入力してください（YYYY-MM-DD）",
+                service.updateDate
+            );
+
+            // キャンセルされた場合は終了
+            if (newDate === null) {
+                return;
+            }
+
+            // 入力内容のチェック
+            if (newDate.trim() === "") {
+                alert("更新日を入力してください");
+                return;
+            }
+
+            // 日付を取得
+            const [year, month, day] =
+                newDate.split("-").map(Number);
+
+            const inputDate = new Date(year, month - 1, day);
+
+            // 正しい日付かチェック
+            if (
+                !/^\d{4}-\d{2}-\d{2}$/.test(newDate) ||
+                inputDate.getFullYear() !== year ||
+                inputDate.getMonth() !== month - 1 ||
+                inputDate.getDate() !== day
+            ) {
+                alert("正しい日付を入力してください");
+                return;
+            }
+
+            // 今日の日付を取得
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            // 過去の日付かチェック
+            if (inputDate < today) {
+                alert("過去の日付です！");
+                return;
+            }
+
+            // 更新日を変更
+            service.updateDate = newDate;
+
+            // localStorageに保存
+            saveServices();
+
+            // 3つのリストを更新
+            displayServices();
+            displayReminders();
+            displayExpired();
+
+        });
+
+        // =================================
+        // 削除ボタンの作成
+        // =================================
+
         const deleteButton = document.createElement("button");
 
         deleteButton.textContent = "削除";
 
-        // 削除ボタンの処理
         deleteButton.addEventListener("click", function() {
 
             // 配列から該当するサービスを削除
             services.splice(index, 1);
 
-            // 2つのリストを更新
+            // localStorageに保存
+            saveServices();
+
+            // 3つのリストを更新
             displayServices();
             displayReminders();
+            displayExpired();
 
         });
 
-        // リストに削除ボタンを追加
+        // ボタンをリストに追加
+        li.appendChild(editButton);
         li.appendChild(deleteButton);
 
         serviceList.appendChild(li);
